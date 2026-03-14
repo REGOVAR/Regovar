@@ -177,7 +177,7 @@ class PipelineManager:
                 missing += k + ", "                
         if missing != "":
             missing = missing[:-2]
-            raise RegovarException("FAILLED Checking validity of manifest (missing : {})".format(missing))
+            raise RegovarException("FAILED Checking validity of manifest (missing : {})".format(missing))
 
         # 2- Default value for optional fields in mandatory file
         default = {
@@ -196,7 +196,7 @@ class PipelineManager:
 
         # 3- check type
         if manifest["type"] not in ["job", "importer", "exporter", "reporter"]:
-            raise RegovarException("FAILLED Checking validity of manifest (type '{}' not supported)".format(manifest["type"]))
+            raise RegovarException("FAILED Checking validity of manifest (type '{}' not supported)".format(manifest["type"]))
 
 
         log('Validity of manifest checked')
@@ -250,6 +250,10 @@ class PipelineManager:
             # remove intermediate folder
             if zip_root != "":
                 zip_root = os.path.join(root_path, zip_root)
+                # Avoid shutil.move conflict when zip has nested dir with same name (e.g. name/name)
+                new_name = os.path.join(root_path, str(uuid.uuid4()))
+                shutil.move(zip_root, new_name)
+                zip_root = new_name
                 for filename in os.listdir(zip_root):
                     shutil.move(os.path.join(zip_root, filename), os.path.join(root_path, filename))
                 os.rmdir(zip_root)
